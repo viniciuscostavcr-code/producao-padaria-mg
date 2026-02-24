@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍞 Registro de Produção — Padaria</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brown:    #3D1C0A;
+    --brown2:   #6B3A1F;
+    --gold:     #C8960C;
+    --gold-l:   #F5E6C0;
+    --cream:    #FDF6EC;
+    --cream2:   #FAF0DC;
+    --white:    #FFFFFF;
+    --red:      #C0392B;
+    --red-l:    #FADBD8;
+    --green:    #1E8449;
+    --green-l:  #D5F5E3;
+    --gray:     #7F8C8D;
+    --gray-l:   #F4F4F4;
+    --shadow:   0 4px 24px rgba(61,28,10,0.13);
+    --radius:   16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    color: var(--brown);
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--brown);
+    color: var(--white);
+    padding: 20px 20px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  header p {
+    font-size: 0.78rem;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .date-badge {
+    background: var(--gold);
+    color: var(--brown);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+  .count-badge {
+    background: rgba(255,255,255,0.15);
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+
+  /* ─── MAIN ─── */
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px 120px;
+  }
+
+  /* ─── TOP CONTROLS ─── */
+  .controls {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .controls label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--brown2);
+    display: block;
+    margin-bottom: 5px;
+  }
+  .controls input, .controls select {
+    width: 100%;
+    border: 2px solid var(--gold-l);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--brown);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .controls input:focus, .controls select:focus {
+    border-color: var(--gold);
+    background: var(--white);
+  }
+  .controls-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* ─── SEARCH ─── */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .search-wrap input {
+    width: 100%;
+    border: 2px solid var(--gold-l);
+    border-radius: 12px;
+    padding: 13px 16px 13px 44px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--brown);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    outline: none;
+    transition: all 0.2s;
+  }
+  .search-wrap input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px rgba(200,150,12,0.12);
+  }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.1rem;
+    opacity: 0.5;
+  }
+
+  /* ─── FILTER PILLS ─── */
+  .filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .pill {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 2px solid var(--gold-l);
+    background: var(--white);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--brown2);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .pill.active {
+    background: var(--brown);
+    border-color: var(--brown);
+    color: var(--white);
+  }
+
+  /* ─── PRODUCT LIST ─── */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--gray);
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  .product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .product-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 10px rgba(61,28,10,0.07);
+    border: 2px solid transparent;
+    transition: all 0.18s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .product-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--gold-l);
+    transition: background 0.18s;
+  }
+  .product-card.filled::before { background: var(--green); }
+  .product-card.active {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(200,150,12,0.18);
+  }
+  .product-card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+
+  .prod-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    width: 40px;
+    text-align: center;
+  }
+  .prod-info { flex: 1; min-width: 0; }
+  .prod-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--brown);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .prod-meta {
+    font-size: 0.72rem;
+    color: var(--gray);
+    margin-top: 2px;
+  }
+  .prod-qty-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .qty-btn {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 2px solid var(--gold-l);
+    background: var(--cream);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--brown);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .qty-btn:active { background: var(--gold-l); transform: scale(0.92); }
+  .qty-input {
+    width: 64px;
+    text-align: center;
+    border: 2px solid var(--gold-l);
+    border-radius: 8px;
+    padding: 5px 4px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--brown);
+    background: var(--cream);
+    outline: none;
+  }
+  .qty-input:focus { border-color: var(--gold); background: var(--white); }
+  .qty-input.has-value { background: var(--green-l); border-color: var(--green); color: var(--green); }
+  .prod-unit {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--gray);
+    min-width: 26px;
+  }
+  .check-icon {
+    font-size: 1rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+  .product-card.filled .check-icon { opacity: 1; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--gray);
+  }
+  .empty-state .big { font-size: 2.5rem; margin-bottom: 10px; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* ─── BOTTOM BAR ─── */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 2px solid var(--gold-l);
+    padding: 14px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    z-index: 200;
+    box-shadow: 0 -4px 20px rgba(61,28,10,0.12);
+  }
+  .summary-text {
+    flex: 1;
+    font-size: 0.82rem;
+    color: var(--brown2);
+  }
+  .summary-text strong {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    color: var(--brown);
+    display: block;
+  }
+  .btn-save {
+    background: var(--brown);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    padding: 13px 22px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-save:hover { background: var(--brown2); transform: translateY(-1px); }
+  .btn-save:active { transform: scale(0.97); }
+  .btn-save:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-export {
+    background: var(--gold);
+    color: var(--brown);
+    border: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .btn-export:hover { opacity: 0.88; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--brown);
+    color: var(--white);
+    padding: 12px 22px;
+    border-radius: 30px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 1000;
+    white-space: nowrap;
+    box-shadow: var(--shadow);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast.success { background: var(--green); }
+
+  /* ─── MODAL / REGISTRO DO DIA ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 500;
+    align-items: flex-end;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px 20px 40px;
+    animation: slideUp 0.28s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--gold-l);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    margin-bottom: 16px;
+  }
+  .registro-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gold-l);
+    font-size: 0.88rem;
+  }
+  .registro-item:last-child { border-bottom: none; }
+  .reg-name { font-weight: 600; color: var(--brown); flex: 1; }
+  .reg-qty  { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; color: var(--green); }
+  .reg-unit { font-size: 0.72rem; color: var(--gray); margin-left: 4px; }
+  .btn-del  {
+    background: none; border: none; cursor: pointer;
+    font-size: 1rem; color: var(--red); padding: 4px 8px;
+    border-radius: 6px; transition: background 0.15s;
+  }
+  .btn-del:hover { background: var(--red-l); }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-modal-export {
+    flex: 1; background: var(--gold); color: var(--brown);
+    border: none; border-radius: 12px; padding: 14px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .btn-modal-close {
+    background: var(--gray-l); color: var(--brown);
+    border: none; border-radius: 12px; padding: 14px 20px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  /* ─── HISTORICO ─── */
+  .hist-day {
+    background: var(--cream2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .hist-day-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .hist-day-count {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--gray);
+  }
+
+  /* ─── TABS ─── */
+  .tabs {
+    display: flex;
+    background: var(--cream2);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 18px;
+  }
+  .tab {
+    flex: 1; text-align: center;
+    padding: 9px 6px;
+    border-radius: 9px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+    color: var(--gray);
+  }
+  .tab.active {
+    background: var(--brown);
+    color: var(--white);
+    box-shadow: 0 2px 8px rgba(61,28,10,0.3);
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  @media (max-width: 400px) {
+    .controls-row { grid-template-columns: 1fr; }
+    .qty-input { width: 56px; }
+    .qty-btn { width: 28px; height: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍞 Registro de Produção</h1>
+  <p>Mercadinho M. Graças — Padaria</p>
+  <div class="header-meta">
+    <span class="date-badge" id="headerDate">—</span>
+    <span class="count-badge" id="headerCount">0 itens registrados</span>
+  </div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<main>
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('registrar')">📝 Registrar</div>
+    <div class="tab" onclick="switchTab('historico')">📋 Histórico</div>
+  </div>
+
+  <!-- ═══ VIEW: REGISTRAR ═══ -->
+  <div class="view active" id="view-registrar">
+
+    <!-- Controles do dia -->
+    <div class="controls">
+      <div class="controls-row">
+        <div>
+          <label>📅 Data</label>
+          <input type="date" id="inputDate" oninput="onDateChange()">
+        </div>
+        <div>
+          <label>👤 Responsável</label>
+          <select id="inputResp">
+            <option>JOÃO</option>
+            <option>MARIA</option>
+            <option>PEDRO</option>
+            <option>ANA</option>
+            <option>OUTRO</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Busca -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Buscar produto..." oninput="renderList()">
+    </div>
+
+    <!-- Filtros por grupo -->
+    <div class="filters" id="filterPills"></div>
+
+    <!-- Lista de produtos -->
+    <p class="section-title" id="listTitle">Todos os produtos</p>
+    <div class="product-list" id="productList"></div>
+
+  </div>
+
+  <!-- ═══ VIEW: HISTÓRICO ═══ -->
+  <div class="view" id="view-historico">
+    <div id="historicoContent"></div>
+  </div>
+
+</main>
+
+<!-- Bottom Bar -->
+<div class="bottom-bar">
+  <div class="summary-text">
+    <strong id="bottomCount">0 produtos</strong>
+    <span id="bottomSummary">Nenhum registrado hoje</span>
+  </div>
+  <button class="btn-export" onclick="openModal()">Ver tudo</button>
+  <button class="btn-save" id="btnSave" onclick="salvarDia()" disabled>💾 Salvar</button>
+</div>
+
+<!-- Modal: Ver registros do dia -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="modalTitle">Registros do dia</h2>
+    <div id="modalContent"></div>
+    <div class="modal-actions">
+      <button class="btn-modal-export" onclick="exportCSV()">⬇️ Exportar CSV</button>
+      <button class="btn-modal-close" onclick="closeModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// BANCO DE DADOS DE PRODUTOS
+// ═══════════════════════════════════════════
+const PRODUTOS = [
+  // Pão Diário
+  {cod:708,  nome:'PÃO FRANCES',              und:'KG',  grupo:'🍞 Pão Diário'},
+  {cod:714,  nome:'PÃO DOCE',                  und:'KG',  grupo:'🍞 Pão Diário'},
+  {cod:1543, nome:'PÃO CACHORRO QUENTE',        und:'KG',  grupo:'🍞 Pão Diário'},
+  {cod:1544, nome:'PÃO DE HAMBURGUER',          und:'KG',  grupo:'🍞 Pão Diário'},
+  {cod:1542, nome:'PÃO DE CAIXA',               und:'KG',  grupo:'🍞 Pão Diário'},
+  {cod:9666, nome:'PÃO RECIFE',                 und:'KG',  grupo:'🍞 Pão Diário'},
+  {cod:1710, nome:'PÃO DE BATATA',              und:'KG',  grupo:'🍞 Pão Diário'},
+  // Pão Especial
+  {cod:715,  nome:'PÃO FRANCES INTEGRAL',       und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:4576, nome:'PÃO BOLACHAO',               und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:5366, nome:'PÃO DA FAZENDA',             und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:1034, nome:'PÃO ITALIANO',               und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:5529, nome:'PÃO BRIOCHE',                und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:710,  nome:'PÃO BAGUETE GERGELIM',       und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:6643, nome:'PÃO PIZZA FGO',              und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:9542, nome:'PÃO MINI DOG',               und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:7561, nome:'MINI FRANCES',               und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:4391, nome:'PÃO CARTEIRA',               und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:4593, nome:'PÃO CRIOLO',                 und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:1519, nome:'MINI INTEGRAL DA CASA',      und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:6168, nome:'MINI PAO DOCE',              und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:6952, nome:'PÃO CENTEIO LIGHT',          und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:6953, nome:'PÃO 12 GRÃOS LIGHT',         und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:3657, nome:'PÃO CX INTEGRAL LIGHT',      und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:2540, nome:'PÃO QUINOA',                 und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:6186, nome:'MINI HAMBURGUER',            und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:4206, nome:'PÃO AUSTRALIANO',            und:'KG',  grupo:'🥐 Pão Especial'},
+  {cod:null, nome:'PÃO DE MANDIOQUINHA',        und:'KG',  grupo:'🥐 Pão Especial'},
+  // Croissant
+  {cod:4203, nome:'MINI CROISSANT',             und:'KG',  grupo:'🥐 Croissant'},
+  {cod:4370, nome:'MINI CROISSANT DOCE',        und:'KG',  grupo:'🥐 Croissant'},
+  {cod:3516, nome:'SANDUICHE CROISSANT',        und:'KG',  grupo:'🥐 Croissant'},
+  {cod:5865, nome:'PALMIER',                    und:'KG',  grupo:'🥐 Croissant'},
+  {cod:5246, nome:'CROASSAINT',                 und:'UND', grupo:'🥐 Croissant'},
+  // Salgados
+  {cod:5051, nome:'SALGADOS FOLHADOS',          und:'UND', grupo:'🥟 Salgado'},
+  {cod:6330, nome:'SALG BATATA/FGO',            und:'UND', grupo:'🥟 Salgado'},
+  {cod:1590, nome:'SALG DE QUEIJO',             und:'KG',  grupo:'🥟 Salgado'},
+  {cod:1599, nome:'SALG DE CEBOLA',             und:'KG',  grupo:'🥟 Salgado'},
+  {cod:633,  nome:'SALG BATATA CALABRESA',      und:'UND', grupo:'🥟 Salgado'},
+  {cod:6331, nome:'SALG BATATA MISTO',          und:'UND', grupo:'🥟 Salgado'},
+  {cod:5021, nome:'SALGADO JOELHO',             und:'UND', grupo:'🥟 Salgado'},
+  {cod:9681, nome:'MINI EMPADA',                und:'UND', grupo:'🥟 Salgado'},
+  {cod:5705, nome:'EMPADA DE FRANGO',           und:'UND', grupo:'🥟 Salgado'},
+  {cod:5129, nome:'PASTEL DE CARNE',            und:'KG',  grupo:'🥟 Salgado'},
+  {cod:6957, nome:'TORTA SALGADA',              und:'UND', grupo:'🥟 Salgado'},
+  {cod:9856, nome:'PIZZA DA CASA PQ',           und:'KG',  grupo:'🥟 Salgado'},
+  {cod:7446, nome:'MINI FOLHADOS',              und:'KG',  grupo:'🥟 Salgado'},
+  // Bolacha
+  {cod:1498, nome:'BOL PRAEIRA DA CASA',        und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:1546, nome:'BOL SODA DA CASA',           und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:858,  nome:'BOLACHA SUIÇA DA CASA',      und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:9652, nome:'BOLACHA SODA INT',           und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:526,  nome:'BOL COCO DA CASA',           und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:5264, nome:'BOLACHA PORTUGUESA',         und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:7460, nome:'BOL SETE CAPAS',             und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:4346, nome:'BOLACHA CEBOLA',             und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:4355, nome:'BOLACHA ALHO',               und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:7949, nome:'COOKIES CHOC/LARANJA',       und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:4299, nome:'BISCOITO POLVILHO',          und:'KG',  grupo:'🍪 Bolacha'},
+  {cod:6636, nome:'BISCOITO AMANTEIGADO',       und:'KG',  grupo:'🍪 Bolacha'},
+  // Torrada
+  {cod:1566, nome:'TORRADA DE ALHO',            und:'KG',  grupo:'🍞 Torrada'},
+  {cod:1557, nome:'TORRADA DA CASA',            und:'KG',  grupo:'🍞 Torrada'},
+  {cod:270,  nome:'FARINHA DE ROSCA',           und:'KG',  grupo:'🍞 Torrada'},
+  {cod:2514, nome:'TORRADA INTEGRAL',           und:'KG',  grupo:'🍞 Torrada'},
+  // Especial / Confeitaria
+  {cod:4242, nome:'CHOCOTONE / PANETONE CHOC',  und:'KG',  grupo:'🎂 Especial'},
+  {cod:1556, nome:'PANETONE DA CASA',           und:'KG',  grupo:'🎂 Especial'},
+  {cod:1561, nome:'PANETONE CAIXA',             und:'KG',  grupo:'🎂 Especial'},
+  {cod:521789,nome:'PANETONE UND',              und:'UND', grupo:'🎂 Especial'},
+  {cod:9773, nome:'MINI CHURROS DOCE LT',       und:'KG',  grupo:'🎂 Especial'},
+  {cod:2020, nome:'MINI PANETONE UND',          und:'UND', grupo:'🎂 Especial'},
+  {cod:5212, nome:'MINI CHOCOTONE UND',         und:'UND', grupo:'🎂 Especial'},
+  {cod:2109, nome:'PANETONE TRUFADO',           und:'KG',  grupo:'🎂 Especial'},
+  {cod:7846, nome:'MINI PIZZA UNIDADE',         und:'UND', grupo:'🎂 Especial'},
+  {cod:4451, nome:'PÃO DE QUEIJO',              und:'KG',  grupo:'🎂 Especial'},
+  {cod:7485, nome:'SONHO DA CASA',              und:'KG',  grupo:'🎂 Especial'},
+];
+
+const GROUP_ICONS = {
+  '🍞 Pão Diário':'🍞','🥐 Pão Especial':'🥐','🥐 Croissant':'🥐',
+  '🥟 Salgado':'🥟','🍪 Bolacha':'🍪','🍞 Torrada':'🍞','🎂 Especial':'🎂'
+};
+const DIAS_PT = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sabado'];
+
+// ─── ESTADO ───────────────────────────────
+let quantities = {}; // cod|nome → qty
+let activeFilter = 'Todos';
+let historico = JSON.parse(localStorage.getItem('prod_historico') || '[]');
+
+// ─── INIT ─────────────────────────────────
+function init() {
+  const today = new Date();
+  const y = today.getFullYear();
+  const m = String(today.getMonth()+1).padStart(2,'0');
+  const d = String(today.getDate()).padStart(2,'0');
+  document.getElementById('inputDate').value = `${y}-${m}-${d}`;
+  updateHeaderDate();
+  renderFilters();
+  renderList();
+  renderHistorico();
+}
+
+function onDateChange() {
+  updateHeaderDate();
+  updateBottom();
+}
+
+function updateHeaderDate() {
+  const v = document.getElementById('inputDate').value;
+  if (!v) return;
+  const dt = new Date(v + 'T12:00:00');
+  const dia = DIAS_PT[dt.getDay()];
+  const fmt = dt.toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit',year:'numeric'});
+  document.getElementById('headerDate').textContent = `${fmt} — ${dia}`;
+}
+
+// ─── GRUPOS / FILTROS ─────────────────────
+function getGrupos() {
+  const gs = ['Todos', ...new Set(PRODUTOS.map(p => p.grupo))];
+  return gs;
+}
+
+function renderFilters() {
+  const el = document.getElementById('filterPills');
+  el.innerHTML = getGrupos().map(g => `
+    <div class="pill ${g===activeFilter?'active':''}" onclick="setFilter('${g}')">${g}</div>
+  `).join('');
+}
+
+function setFilter(g) {
+  activeFilter = g;
+  renderFilters();
+  renderList();
+}
+
+// ─── LISTA DE PRODUTOS ────────────────────
+function getKey(p) { return p.cod ? `${p.cod}` : p.nome; }
+
+function renderList() {
+  const search = document.getElementById('searchInput').value.toLowerCase().trim();
+  let list = PRODUTOS;
+  if (activeFilter !== 'Todos') list = list.filter(p => p.grupo === activeFilter);
+  if (search) list = list.filter(p => p.nome.toLowerCase().includes(search));
+
+  const el = document.getElementById('productList');
+  const title = document.getElementById('listTitle');
+
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="big">🔍</div><p>Nenhum produto encontrado</p></div>`;
+    title.textContent = '0 produtos';
+    return;
+  }
+
+  title.textContent = `${list.length} produto${list.length>1?'s':''}`;
+
+  el.innerHTML = list.map(p => {
+    const key = getKey(p);
+    const qty = quantities[key] || '';
+    const filled = qty !== '' && qty > 0;
+    return `
+    <div class="product-card ${filled?'filled':''}" id="card-${key}">
+      <span class="prod-icon">${GROUP_ICONS[p.grupo]||'📦'}</span>
+      <div class="prod-info">
+        <div class="prod-name">${p.nome}</div>
+        <div class="prod-meta">COD: ${p.cod||'—'} · ${p.grupo}</div>
+      </div>
+      <div class="prod-qty-wrap">
+        <button class="qty-btn" onclick="adjustQty('${key}', -1, event)">−</button>
+        <input class="qty-input ${qty?'has-value':''}"
+          type="number" min="0" step="0.1"
+          value="${qty}"
+          placeholder="0"
+          id="qty-${key}"
+          oninput="onQtyChange('${key}', this)"
+          onfocus="this.select()">
+        <button class="qty-btn" onclick="adjustQty('${key}', 1, event)">+</button>
+        <span class="prod-unit">${p.und}</span>
+      </div>
+      <span class="check-icon">✅</span>
+    </div>`;
+  }).join('');
+
+  updateBottom();
+}
+
+function onQtyChange(key, el) {
+  const val = parseFloat(el.value);
+  if (!isNaN(val) && val > 0) {
+    quantities[key] = val;
+    el.classList.add('has-value');
+  } else {
+    delete quantities[key];
+    el.classList.remove('has-value');
+  }
+  const card = document.getElementById(`card-${key}`);
+  if (card) {
+    const filled = quantities[key] !== undefined;
+    card.classList.toggle('filled', filled);
+  }
+  updateBottom();
+}
+
+function adjustQty(key, delta, evt) {
+  evt.stopPropagation();
+  const inp = document.getElementById(`qty-${key}`);
+  const cur = parseFloat(inp.value) || 0;
+  const prod = PRODUTOS.find(p => getKey(p) === key);
+  const step = prod && prod.und === 'UND' ? 1 : 0.5;
+  const newVal = Math.max(0, cur + delta * step);
+  inp.value = newVal > 0 ? newVal : '';
+  onQtyChange(key, inp);
+}
+
+// ─── BOTTOM BAR ───────────────────────────
+function updateBottom() {
+  const count = Object.keys(quantities).length;
+  const btn = document.getElementById('btnSave');
+  const countEl = document.getElementById('headerCount');
+
+  document.getElementById('bottomCount').textContent = `${count} produto${count!==1?'s':''}`;
+  document.getElementById('bottomSummary').textContent =
+    count === 0 ? 'Nenhum registrado ainda' : `Prontos para salvar`;
+  countEl.textContent = `${count} item${count!==1?'s':''} registrado${count!==1?'s':''}`;
+  btn.disabled = count === 0;
+}
+
+// ─── SALVAR ───────────────────────────────
+function salvarDia() {
+  const data = document.getElementById('inputDate').value;
+  const resp = document.getElementById('inputResp').value;
+  if (!data) { showToast('⚠️ Selecione a data!'); return; }
+
+  const count = Object.keys(quantities).length;
+  if (count === 0) { showToast('⚠️ Nenhuma quantidade preenchida!'); return; }
+
+  const dt = new Date(data + 'T12:00:00');
+  const diaSem = DIAS_PT[dt.getDay()];
+  const dataFmt = dt.toLocaleDateString('pt-BR');
+
+  const registros = Object.entries(quantities).map(([key, qty]) => {
+    const p = PRODUTOS.find(p2 => getKey(p2) === key) || {nome: key, cod: null, und: '?', grupo: '?'};
+    return {
+      setor: 'PADARIA',
+      produto: p.nome,
+      und: p.und,
+      cod: p.cod || '',
+      data: dataFmt,
+      diaSem,
+      producao: qty,
+      responsavel: resp,
+    };
+  });
+
+  // Salva no histórico
+  const existIdx = historico.findIndex(h => h.data === dataFmt && h.resp === resp);
+  if (existIdx >= 0) {
+    historico[existIdx] = { data: dataFmt, diaSem, resp, registros };
+  } else {
+    historico.unshift({ data: dataFmt, diaSem, resp, registros });
+  }
+  localStorage.setItem('prod_historico', JSON.stringify(historico));
+
+  showToast(`✅ ${count} produtos salvos — ${dataFmt}`, 'success');
+  renderHistorico();
+  // Reset quantities
+  quantities = {};
+  renderList();
+}
+
+// ─── MODAL ────────────────────────────────
+function openModal() {
+  const count = Object.keys(quantities).length;
+  if (count === 0) { showToast('Nenhum produto registrado ainda'); return; }
+
+  const data = document.getElementById('inputDate').value;
+  const resp = document.getElementById('inputResp').value;
+  const dt = new Date(data + 'T12:00:00');
+
+  document.getElementById('modalTitle').textContent =
+    `📋 ${dt.toLocaleDateString('pt-BR')} — ${resp}`;
+
+  const items = Object.entries(quantities).map(([key, qty]) => {
+    const p = PRODUTOS.find(p2 => getKey(p2) === key) || {nome: key, und: '?'};
+    return `<div class="registro-item">
+      <span class="reg-name">${p.nome}</span>
+      <span><span class="reg-qty">${qty}</span><span class="reg-unit">${p.und}</span></span>
+      <button class="btn-del" onclick="removeItem('${key}')">🗑</button>
+    </div>`;
+  }).join('');
+
+  document.getElementById('modalContent').innerHTML = items ||
+    '<p style="color:var(--gray);text-align:center;padding:20px">Nenhum item</p>';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function removeItem(key) {
+  delete quantities[key];
+  updateBottom();
+  openModal();
+  renderList();
+}
+
+function closeModal(evt) {
+  if (!evt || evt.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+// ─── EXPORT CSV ───────────────────────────
+function exportCSV() {
+  const data = document.getElementById('inputDate').value;
+  const resp = document.getElementById('inputResp').value;
+  const dt = new Date(data + 'T12:00:00');
+  const diaSem = DIAS_PT[dt.getDay()];
+  const dataFmt = dt.toLocaleDateString('pt-BR');
+
+  let csv = 'SETOR;PRODUTO;UND;COD;DATA;DIA SEMANA;PRODUCAO;RESPONSAVEL\n';
+  Object.entries(quantities).forEach(([key, qty]) => {
+    const p = PRODUTOS.find(p2 => getKey(p2) === key) || {nome:key, cod:'', und:'?'};
+    csv += `PADARIA;${p.nome};${p.und};${p.cod||''};${dataFmt};${diaSem};${qty};${resp}\n`;
+  });
+
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `producao_${data}_${resp}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 CSV exportado!', 'success');
+}
+
+function exportHistoricoCSV() {
+  let csv = 'SETOR;PRODUTO;UND;COD;DATA;DIA SEMANA;PRODUCAO;RESPONSAVEL\n';
+  historico.forEach(h => {
+    h.registros.forEach(r => {
+      csv += `${r.setor};${r.produto};${r.und};${r.cod};${r.data};${r.diaSem};${r.producao};${r.responsavel}\n`;
+    });
+  });
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `historico_producao_padaria.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 Histórico exportado!', 'success');
+}
+
+// ─── HISTÓRICO ────────────────────────────
+function renderHistorico() {
+  const el = document.getElementById('historicoContent');
+  if (historico.length === 0) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="big">📋</div>
+      <p>Nenhum registro salvo ainda.<br>Registre a produção do dia e clique em Salvar.</p>
+    </div>`;
+    return;
+  }
+
+  const exportBtn = `<button class="btn-modal-export" style="width:100%;margin-bottom:16px" onclick="exportHistoricoCSV()">⬇️ Exportar TODO o histórico em CSV</button>`;
+
+  const days = historico.map(h => `
+    <div class="hist-day">
+      <div class="hist-day-title">
+        <span>📅 ${h.data} — ${h.diaSem}</span>
+        <span class="hist-day-count">${h.registros.length} itens · ${h.resp}</span>
+      </div>
+      ${h.registros.map(r => `
+        <div class="registro-item">
+          <span class="reg-name">${r.produto}</span>
+          <span><span class="reg-qty">${r.producao}</span><span class="reg-unit">${r.und}</span></span>
+        </div>`).join('')}
+    </div>
+  `).join('');
+
+  el.innerHTML = exportBtn + days;
+}
+
+// ─── TABS ─────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', (i===0 && tab==='registrar') || (i===1 && tab==='historico'));
+  });
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${tab}`).classList.add('active');
+  if (tab === 'historico') renderHistorico();
+}
+
+// ─── TOAST ────────────────────────────────
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' '+type : '');
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+// ─── START ────────────────────────────────
+init();
+</script>
+</body>
+</html>
